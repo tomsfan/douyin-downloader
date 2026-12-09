@@ -1,11 +1,10 @@
-name: Sync Fork
+
+name: Sync Upstream
 
 on:
   schedule:
-    # 每天北京时间凌晨 3 点执行（UTC 19:00）
+    # 每天北京时间凌晨 3 点
     - cron: '0 19 * * *'
-
-  # 允许手动触发
   workflow_dispatch:
 
 permissions:
@@ -14,12 +13,13 @@ permissions:
 jobs:
   sync:
     runs-on: ubuntu-latest
-
     steps:
       - name: Sync upstream
-        uses: aormsby/Fork-Sync-With-Upstream-action@v3.4
+        uses: actions/github-script@v7
         with:
-          upstream_sync_repo: https://github.com/327044572/douyin-downloader.git
-          upstream_sync_branch: main
-          target_sync_branch: main
-          github_token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            await github.rest.repos.mergeUpstream({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              branch: 'main'
+            });
